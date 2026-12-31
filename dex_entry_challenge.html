@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEX ENTRY CHALLENGE — 8-Bit Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b1021;
+      --bg-panel: #151d38;
+      --bg-card: #1a2444;
+      --accent-amber: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-read {
+      font-family: 'VT323', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    /* Retro 8-bit pixel borders */
+    .pixel-box-amber {
+      border: 4px solid var(--accent-amber);
+      box-shadow: 0 6px 0 #78350f, inset 0 0 0 2px #0b1021;
+    }
+    .pixel-box-cyan {
+      border: 4px solid var(--accent-cyan);
+      box-shadow: 0 6px 0 #0c4a6e, inset 0 0 0 2px #0b1021;
+    }
+    .pixel-box-slate {
+      border: 4px solid #334375;
+      box-shadow: 0 6px 0 #0f172a;
+    }
+
+    .pixel-btn {
+      border: 4px solid #0b1021;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), inset 0 3px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+    }
+    .pixel-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    @keyframes pulseRow {
+      0%, 100% { filter: brightness(1.05); }
+      50% { filter: brightness(1.25); }
+    }
+    .highlight-player {
+      animation: pulseRow 1.2s ease-in-out infinite;
+      border-color: var(--accent-amber) !important;
+    }
+
+    input[type="text"], input[type="password"] {
+      user-select: text;
+    }
+
+    /* Subtle CRT scanline overlay */
+    .scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.07),
+        rgba(0, 0, 0, 0.07) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+  </style>
+</head>
+<body class="bg-[#0b1021] text-white w-screen h-screen overflow-hidden flex">
+  <div class="scanlines"></div>
+
+  <!-- MAIN 16:9 SPLIT LAYOUT: 72% Game Stage / 28% Top 10 Leaderboard -->
+  <div class="w-full h-full flex flex-row overflow-hidden">
+
+    <!-- ================= LEFT: GAME STAGE (72%) ================= -->
+    <main class="w-[72%] h-full relative flex items-center justify-center p-5 lg:p-8 overflow-y-auto">
+
+      <!-- ================= SCREEN 1: SIGN UP ================= -->
+      <section id="screen-login" class="w-full max-w-4xl flex flex-col items-center text-center animate-pop">
+        <div class="flex items-center justify-center gap-4 mb-3">
+          <svg class="w-9 h-9 text-amber-400 shrink-0" width="36" height="36" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="6" y="1" width="4" height="2"/>
+            <rect x="4" y="3" width="8" height="2"/>
+            <rect x="2" y="5" width="12" height="4"/>
+            <rect x="5" y="9" width="6" height="2"/>
+            <rect x="4" y="11" width="3" height="3"/>
+            <rect x="9" y="11" width="3" height="3"/>
+          </svg>
+          <h1 class="text-xl lg:text-3xl text-amber-400 leading-tight drop-shadow-[0_4px_0_#78350f]">
+            DEX ENTRY CHALLENGE
+          </h1>
+          <svg class="w-9 h-9 text-sky-400 shrink-0" width="36" height="36" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="6" y="1" width="4" height="2"/>
+            <rect x="4" y="3" width="8" height="2"/>
+            <rect x="2" y="5" width="12" height="4"/>
+            <rect x="5" y="9" width="6" height="2"/>
+            <rect x="4" y="11" width="3" height="3"/>
+            <rect x="9" y="11" width="3" height="3"/>
+          </svg>
+        </div>
+
+        <p class="font-read text-2xl lg:text-3xl text-sky-200 mb-4">
+          SIGN UP TO PLAY — PICK YOUR NAME, COLOR &amp; SPRITE
+        </p>
+
+        <!-- Sign-Up Card -->
+        <div class="w-full bg-[#1a2444] pixel-box-cyan rounded-lg p-5 lg:p-6 flex flex-col gap-4 text-left">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Player Name -->
+            <div class="flex flex-col gap-2">
+              <label for="input-name" class="text-[10px] text-slate-300">PLAYER NAME</label>
+              <input
+                id="input-name"
+                type="text"
+                maxlength="16"
+                autocomplete="off"
+                placeholder="e.g. Ashish"
+                class="w-full bg-[#0b1021] border-4 border-[#334375] focus:border-amber-400 outline-none px-4 py-3 text-base lg:text-lg text-white rounded-sm"
+              />
+            </div>
+
+            <!-- Masked Phone Input + Eye Button -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between text-[10px] text-slate-300">
+                <label for="input-phone">PHONE NUMBER</label>
+                <span class="text-emerald-400">● MASKED</span>
+              </div>
+              <div class="flex items-stretch gap-2">
+                <input
+                  id="input-phone"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="12"
+                  autocomplete="off"
+                  placeholder="••••••••••"
+                  class="flex-1 bg-[#0b1021] border-4 border-[#334375] focus:border-amber-400 outline-none px-3 py-3 text-base lg:text-lg tracking-[0.2em] text-center text-amber-300 rounded-sm"
+                />
+                <button
+                  id="btn-toggle-eye"
+                  type="button"
+                  title="Click to temporarily reveal phone number"
+                  class="pixel-btn bg-[#243159] hover:bg-[#334375] text-sky-300 px-3 flex flex-col items-center justify-center gap-0.5 rounded-sm min-w-[66px]"
+                >
+                  <svg class="w-6 h-6" width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="4" y="4" width="8" height="2"/>
+                    <rect x="2" y="6" width="2" height="4"/>
+                    <rect x="12" y="6" width="2" height="4"/>
+                    <rect x="4" y="10" width="8" height="2"/>
+                    <rect x="6" y="6" width="4" height="4" fill="#fbbf24"/>
+                  </svg>
+                  <span id="eye-label" class="text-[7px]">SHOW</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Color Picker -->
+          <div class="flex flex-col gap-2">
+            <span class="text-[10px] text-slate-300">PICK YOUR COLOR</span>
+            <div id="signup-color-picker" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- Sprite Picker -->
+          <div class="flex flex-col gap-2">
+            <span class="text-[10px] text-slate-300">PICK YOUR 8-BIT SPRITE</span>
+            <div id="signup-sprite-picker" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          </div>
+
+          <!-- Error Message Box -->
+          <div id="login-error" class="hidden bg-rose-950/90 border-2 border-rose-400 text-rose-200 font-read text-2xl py-2 px-3 rounded-sm text-center"></div>
+
+          <button
+            id="btn-login"
+            type="button"
+            class="pixel-btn w-full bg-emerald-500 hover:bg-emerald-400 text-[#06281e] text-base lg:text-lg py-4 rounded-sm"
+          >
+            ▶ SIGN UP &amp; PLAY
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN 2: WELCOME & RULES ================= -->
+      <section id="screen-welcome" class="hidden w-full max-w-4xl flex flex-col items-center text-center">
+        <div class="flex items-center justify-center gap-4 mb-4">
+          <div id="welcome-sprite" class="w-16 h-16 p-2 bg-[#1a2444] border-4 rounded-sm flex items-center justify-center shrink-0"></div>
+          <h2 class="text-2xl lg:text-4xl text-white leading-snug">
+            WELCOME <span id="welcome-name" class="text-amber-400">PLAYER</span>!
+          </h2>
+        </div>
+
+        <div class="w-full bg-[#1a2444] pixel-box-amber rounded-lg p-6 lg:p-8 flex flex-col gap-4 text-left mb-7">
+          <div class="text-sm lg:text-base text-amber-300 text-center pb-2 border-b-4 border-[#0b1021]">
+            HOW TO PLAY
+          </div>
+
+          <div class="flex items-center gap-4 font-read text-3xl lg:text-4xl text-slate-100">
+            <span class="text-amber-400 font-bold text-2xl w-10 text-center shrink-0">1.</span>
+            <span><span class="text-amber-400 text-5xl lg:text-6xl leading-none px-1">5</span> questions</span>
+          </div>
+
+          <div class="flex items-center gap-4 font-read text-3xl lg:text-4xl text-slate-100">
+            <span class="text-amber-400 font-bold text-2xl w-10 text-center shrink-0">2.</span>
+            <span>You get <span class="text-sky-300">15 seconds</span> each to read the Dex description and select one of the 4 options.</span>
+          </div>
+
+          <div class="flex items-center gap-4 font-read text-3xl lg:text-4xl text-slate-100">
+            <span class="text-amber-400 font-bold text-2xl w-10 text-center shrink-0">3.</span>
+            <span><span class="text-emerald-400">+10 points</span> for the right answer. Wrong answer gives <span class="text-rose-400">0 points</span>.</span>
+          </div>
+
+          <div class="flex items-center gap-4 font-read text-3xl lg:text-4xl text-slate-100">
+            <span class="text-amber-400 font-bold text-2xl w-10 text-center shrink-0">4.</span>
+            <span>If you answer within 15 seconds, the remaining seconds are added as bonus points <span class="text-amber-300">(e.g., if you answer in 4 seconds, +11 bonus points)</span>.</span>
+          </div>
+        </div>
+
+        <button
+          id="btn-start-game"
+          type="button"
+          class="pixel-btn w-full max-w-md bg-amber-400 hover:bg-amber-300 text-[#1c1300] text-xl lg:text-2xl py-6 rounded-sm"
+        >
+          ▶ START GAME
+        </button>
+      </section>
+
+      <!-- ================= SCREEN 3: QUESTION ================= -->
+      <section id="screen-question" class="hidden w-full max-w-4xl flex flex-col gap-5">
+        <!-- Top Bar: Progress + Timer + Live Score -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="bg-[#1a2444] pixel-box-slate px-4 py-2 rounded-sm text-xs lg:text-sm text-sky-300">
+            Q <span id="q-index" class="text-amber-400">1</span> / 5
+          </div>
+
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="flex justify-between items-center text-[10px] lg:text-xs px-1">
+              <span class="text-slate-300">TIME LEFT</span>
+              <span id="timer-text" class="text-amber-400 text-sm">15s</span>
+            </div>
+            <div class="w-full h-5 bg-[#0b1021] border-4 border-[#334375] rounded-sm overflow-hidden">
+              <div id="timer-bar" class="h-full bg-emerald-400 transition-all duration-100 linear" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-[#1a2444] pixel-box-slate px-4 py-2 rounded-sm text-xs lg:text-sm text-emerald-300">
+            PTS: <span id="live-score" class="text-white">0</span>
+          </div>
+        </div>
+
+        <!-- Dex Description Card -->
+        <div class="w-full bg-[#1a2444] pixel-box-cyan rounded-lg p-6 lg:p-8 min-h-[190px] flex flex-col justify-center text-center relative overflow-hidden">
+          <!-- Black Silhouette Clue Layer (revealed after 5 seconds) -->
+          <div id="silhouette-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-700 z-0">
+            <div id="silhouette-svg" class="w-40 h-40 text-black/45"></div>
+          </div>
+          <div class="relative z-10 text-[10px] text-sky-400 mb-3 tracking-widest">DEX ENTRY LOG</div>
+          <p id="dex-text" class="relative z-10 font-read text-3xl lg:text-5xl text-white leading-snug">
+            Loading entry...
+          </p>
+          <div id="q-feedback" class="relative z-10 hidden mt-4 font-read text-3xl text-center"></div>
+        </div>
+
+        <!-- 4 Options Grid -->
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ================= SCREEN 4: RESULTS ================= -->
+      <section id="screen-results" class="hidden w-full max-w-3xl flex flex-col items-center text-center gap-6">
+        <div class="flex items-center gap-4">
+          <div id="res-sprite" class="w-16 h-16 p-2 bg-[#1a2444] border-4 rounded-sm flex items-center justify-center shrink-0"></div>
+          <div class="text-left">
+            <div class="text-xs text-sky-300 mb-1">ROUND COMPLETE!</div>
+            <h2 id="res-name" class="text-2xl lg:text-3xl text-amber-400">PLAYER</h2>
+          </div>
+        </div>
+
+        <div class="w-full bg-[#1a2444] pixel-box-amber rounded-lg p-6 lg:p-8 flex flex-col items-center gap-4">
+          <div class="text-xs text-slate-300">FINAL SCORE</div>
+          <div id="res-total-score" class="text-5xl lg:text-6xl text-emerald-400 drop-shadow-[0_4px_0_#064e3b]">0</div>
+
+          <div class="w-full grid grid-cols-2 gap-4 pt-4 border-t-4 border-[#0b1021]">
+            <div class="bg-[#0b1021] p-3 rounded-sm">
+              <div class="text-[10px] text-slate-400 mb-1">CORRECT</div>
+              <div id="res-correct" class="text-xl text-sky-300">0 / 5</div>
+            </div>
+            <div class="bg-[#0b1021] p-3 rounded-sm">
+              <div class="text-[10px] text-slate-400 mb-1">SPEED BONUS</div>
+              <div id="res-bonus" class="text-xl text-amber-300">+0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Only shown after the player is done playing -->
+        <button
+          id="btn-next-player"
+          type="button"
+          class="hidden pixel-btn w-full max-w-md bg-emerald-500 hover:bg-emerald-400 text-[#06281e] text-lg lg:text-xl py-5 rounded-sm"
+        >
+          ▶ NEXT PLAYER
+        </button>
+      </section>
+
+    </main>
+
+    <!-- ================= RIGHT: TOP 10 LEADERBOARD (28%) ================= -->
+    <aside class="w-[28%] h-full bg-[#151d38] border-l-4 border-[#334375] flex flex-col p-4 overflow-hidden">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b-4 border-[#0b1021]">
+        <div class="flex items-center gap-2">
+          <svg class="w-6 h-6 text-amber-400 shrink-0" width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="6" y="1" width="4" height="2"/>
+            <rect x="4" y="3" width="8" height="2"/>
+            <rect x="2" y="5" width="12" height="4"/>
+            <rect x="5" y="9" width="6" height="2"/>
+            <rect x="4" y="11" width="3" height="3"/>
+            <rect x="9" y="11" width="3" height="3"/>
+          </svg>
+          <h2 class="text-sm lg:text-base text-amber-400">TOP 10</h2>
+        </div>
+
+        <!-- Discreet Admin Gear Icon -->
+        <button
+          id="btn-open-admin"
+          type="button"
+          title="Operator Menu (PIN Protected)"
+          class="text-slate-500 hover:text-amber-400 transition-colors p-1 cursor-pointer"
+        >
+          <svg class="w-5 h-5" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.14,12.94a7.43,7.43,0,0,0,.05-.94,7.43,7.43,0,0,0-.05-.94l2.11-1.65a.5.5,0,0,0,.12-.64l-2-3.46a.5.5,0,0,0-.61-.22l-2.49,1a7.28,7.28,0,0,0-1.63-.94l-.38-2.65A.5.5,0,0,0,13.76,2H10.24a.5.5,0,0,0-.5.42L9.36,5.07a7.28,7.28,0,0,0-1.63.94l-2.49-1a.5.5,0,0,0-.61.22l-2,3.46a.5.5,0,0,0,.12.64L4.86,11.06a7.43,7.43,0,0,0-.05.94,7.43,7.43,0,0,0,.05.94L2.75,14.59a.5.5,0,0,0-.12.64l2,3.46a.5.5,0,0,0,.61.22l2.49-1a7.28,7.28,0,0,0,1.63.94l.38,2.65a.5.5,0,0,0,.5.42h3.52a.5.5,0,0,0,.5-.42l.38-2.65a7.28,7.28,0,0,0,1.63-.94l2.49,1a.5.5,0,0,0,.61-.22l2-3.46a.5.5,0,0,0-.12-.64ZM12,15.5A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="leaderboard-list" class="flex-1 flex flex-col gap-2 overflow-y-auto pr-1"></div>
+    </aside>
+  </div>
+
+  <!-- ================= MODAL: ADMIN PIN LOCK ================= -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#1a2444] pixel-box-amber rounded-lg p-6 flex flex-col gap-4 text-center">
+      <h3 class="text-sm text-amber-400">OPERATOR PIN</h3>
+      <input
+        id="input-admin-pin"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="••••"
+        class="w-full bg-[#0b1021] border-4 border-[#334375] focus:border-amber-400 outline-none px-4 py-3 text-xl tracking-[0.5em] text-center text-amber-300 rounded-sm"
+      />
+      <div id="pin-error" class="hidden text-rose-400 font-read text-2xl">Incorrect PIN!</div>
+      <div class="flex gap-3">
+        <button id="btn-pin-cancel" type="button" class="pixel-btn flex-1 bg-slate-600 text-white text-xs py-3 rounded-sm">CANCEL</button>
+        <button id="btn-pin-submit" type="button" class="pixel-btn flex-1 bg-amber-400 text-[#1c1300] text-xs py-3 rounded-sm">UNLOCK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: OPERATOR MENU ================= -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#1a2444] pixel-box-cyan rounded-lg p-6 flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-2 border-b-4 border-[#0b1021]">
+        <h3 class="text-sm text-sky-300">OPERATOR MENU</h3>
+        <button id="btn-close-admin" type="button" class="text-rose-400 hover:text-rose-300 text-sm cursor-pointer">✕</button>
+      </div>
+
+      <button id="btn-admin-open-reg" type="button" class="pixel-btn bg-emerald-500 hover:bg-emerald-400 text-[#06281e] text-xs py-3 rounded-sm">
+        + REGISTER NEW PLAYER
+      </button>
+
+      <button id="btn-admin-open-del" type="button" class="pixel-btn bg-rose-600 hover:bg-rose-500 text-white text-xs py-3 rounded-sm">
+        − DELETE PLAYER
+      </button>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-admin-export" type="button" class="pixel-btn bg-sky-500 hover:bg-sky-400 text-[#082f49] text-[10px] py-3 rounded-sm">
+          ↓ EXPORT JSON
+        </button>
+        <button id="btn-admin-import" type="button" class="pixel-btn bg-indigo-500 hover:bg-indigo-400 text-white text-[10px] py-3 rounded-sm">
+          ↑ IMPORT JSON
+        </button>
+        <input id="input-import-file" type="file" accept=".json" class="hidden" />
+      </div>
+
+      <button id="btn-admin-seed-board" type="button" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-[#1c1300] text-xs py-3 rounded-sm">
+        RESET LEADERBOARD
+      </button>
+
+      <button id="btn-admin-clear-board" type="button" class="pixel-btn bg-rose-800 hover:bg-rose-700 text-white text-xs py-3 rounded-sm">
+        CLEAR ALL SCORES
+      </button>
+
+      <div id="admin-status" class="font-read text-xl text-center min-h-[24px]"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADMIN REGISTER PLAYER ================= -->
+  <div id="modal-reg" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#1a2444] pixel-box-cyan rounded-lg p-6 flex flex-col gap-3">
+      <h3 class="text-xs text-emerald-400 text-center">REGISTER NEW PLAYER</h3>
+      <input id="reg-name" type="text" maxlength="16" placeholder="Player Name" class="bg-[#0b1021] border-4 border-[#334375] px-3 py-2 text-sm text-white rounded-sm outline-none" />
+      <input id="reg-phone" type="text" maxlength="12" placeholder="Phone Number" class="bg-[#0b1021] border-4 border-[#334375] px-3 py-2 text-sm text-amber-300 rounded-sm outline-none" />
+      <div id="reg-error" class="hidden text-rose-400 font-read text-xl text-center"></div>
+      <div class="flex gap-3 pt-1">
+        <button id="btn-reg-cancel" type="button" class="pixel-btn flex-1 bg-slate-600 text-white text-xs py-3 rounded-sm">CANCEL</button>
+        <button id="btn-reg-save" type="button" class="pixel-btn flex-1 bg-emerald-500 text-[#06281e] text-xs py-3 rounded-sm">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADMIN DELETE PLAYER ================= -->
+  <div id="modal-del" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#1a2444] pixel-box-cyan rounded-lg p-6 flex flex-col gap-3">
+      <h3 class="text-xs text-rose-400 text-center">DELETE PLAYER</h3>
+      <input id="del-phone" type="text" maxlength="12" placeholder="Phone Number to Delete" class="bg-[#0b1021] border-4 border-[#334375] px-3 py-2 text-sm text-amber-300 rounded-sm outline-none" />
+      <div id="del-error" class="hidden text-rose-400 font-read text-xl text-center"></div>
+      <div class="flex gap-3 pt-1">
+        <button id="btn-del-cancel" type="button" class="pixel-btn flex-1 bg-slate-600 text-white text-xs py-3 rounded-sm">CANCEL</button>
+        <button id="btn-del-confirm" type="button" class="pixel-btn flex-1 bg-rose-600 text-white text-xs py-3 rounded-sm">DELETE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFIG & STORAGE KEYS ====================
+    const ADMIN_PIN = "2580";
+    const STORE_PLAYERS = "jh_dex_players_v3";
+    const STORE_BOARD = "jh_dex_board_v3";
+
+    const PALETTE_COLORS = [
+      "#ef4444", "#f97316", "#f59e0b", "#10b981",
+      "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"
+    ];
+
+    const SPRITE_SVGS = {
+      star: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="7" y="1" width="2" height="3"/><rect x="5" y="4" width="6" height="2"/><rect x="1" y="6" width="14" height="2"/><rect x="3" y="8" width="10" height="2"/><rect x="4" y="10" width="3" height="4"/><rect x="9" y="10" width="3" height="4"/></svg>`,
+      bolt: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="8" y="1" width="4" height="3"/><rect x="6" y="4" width="4" height="3"/><rect x="4" y="7" width="8" height="2"/><rect x="6" y="9" width="4" height="3"/><rect x="4" y="12" width="4" height="3"/></svg>`,
+      flame: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="7" y="1" width="2" height="3"/><rect x="5" y="4" width="6" height="3"/><rect x="3" y="7" width="10" height="5"/><rect x="5" y="12" width="6" height="3"/></svg>`,
+      gem: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="5" y="2" width="6" height="2"/><rect x="3" y="4" width="10" height="3"/><rect x="4" y="7" width="8" height="3"/><rect x="6" y="10" width="4" height="4"/></svg>`,
+      heart: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="3" y="3" width="4" height="3"/><rect x="9" y="3" width="4" height="3"/><rect x="2" y="6" width="12" height="3"/><rect x="4" y="9" width="8" height="3"/><rect x="6" y="12" width="4" height="2"/></svg>`,
+      crown: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="2" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="10"/><rect x="12" y="4" width="2" height="8"/><rect x="2" y="10" width="12" height="3"/></svg>`,
+      shield: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="3" y="2" width="10" height="3"/><rect x="2" y="5" width="12" height="5"/><rect x="4" y="10" width="8" height="3"/><rect x="6" y="13" width="4" height="2"/></svg>`,
+      bot: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="7" y="1" width="2" height="2"/><rect x="3" y="3" width="10" height="8"/><rect x="5" y="6" width="2" height="2" fill="#0b1021"/><rect x="9" y="6" width="2" height="2" fill="#0b1021"/><rect x="4" y="11" width="3" height="3"/><rect x="9" y="11" width="3" height="3"/></svg>`,
+      moon: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="5" y="2" width="6" height="2"/><rect x="3" y="4" width="5" height="8"/><rect x="5" y="12" width="6" height="2"/><rect x="8" y="3" width="3" height="2"/><rect x="8" y="11" width="3" height="2"/></svg>`,
+      droplet: `<svg viewBox="0 0 16 16" fill="currentColor" class="w-full h-full"><rect x="7" y="1" width="2" height="3"/><rect x="5" y="4" width="6" height="3"/><rect x="3" y="7" width="10" height="5"/><rect x="5" y="12" width="6" height="2"/></svg>`
+    };
+    const SPRITE_KEYS = Object.keys(SPRITE_SVGS);
+    const getSpriteSVG = (key) => SPRITE_SVGS[key] || SPRITE_SVGS.star;
+
+    // ==================== 20 CURATED DEX ENTRIES (IP-SAFE TEXT) ====================
+    const DEX_BANK = [
+      { text: "It stores electricity in its cheeks. When it releases pent-up energy in a burst, the power equals a lightning bolt.", options: ["Pikachu", "Dedenne", "Pachirisu", "Togedemaru"], answer: "Pikachu" },
+      { text: "A strange seed was planted on its back at birth. The plant sprouts and grows with this creature.", options: ["Chikorita", "Bulbasaur", "Oddish", "Turtwig"], answer: "Bulbasaur" },
+      { text: "The flame on its tail indicates its life force. If it is healthy, the flame burns brightly.", options: ["Vulpix", "Cyndaquil", "Charmander", "Chimchar"], answer: "Charmander" },
+      { text: "It shelters itself in its shell, then strikes back with spouts of water at every opportunity.", options: ["Squirtle", "Totodile", "Psyduck", "Oshawott"], answer: "Squirtle" },
+      { text: "Because of its unstable genetic makeup, it suddenly mutates due to the environment in which it lives.", options: ["Ditto", "Eevee", "Porygon", "Zorua"], answer: "Eevee" },
+      { text: "Very lazy. Just eats and sleeps. As its rotund bulk builds, it becomes steadily more slothful.", options: ["Slaking", "Munchlax", "Snorlax", "Hariyama"], answer: "Snorlax" },
+      { text: "When its huge eyes light up, it sings a mysteriously soothing melody that lulls its enemies to sleep.", options: ["Clefairy", "Jigglypuff", "Chansey", "Audino"], answer: "Jigglypuff" },
+      { text: "Under a full moon, this creature likes to mimic the shadows of people and laugh at their fright.", options: ["Haunter", "Gengar", "Banette", "Misdreavus"], answer: "Gengar" },
+      { text: "In the distant past, it was somewhat stronger than the horribly weak descendants that exist today.", options: ["Feebas", "Magikarp", "Goldeen", "Luvdisc"], answer: "Magikarp" },
+      { text: "Its brain can outperform a supercomputer. Its intelligence quotient is said to be 5,000.", options: ["Alakazam", "Metagross", "Gardevoir", "Oranguru"], answer: "Alakazam" },
+      { text: "Its body is composed of plasma. It is known to infiltrate electronic devices and wreak havoc.", options: ["Magnemite", "Rotom", "Porygon-Z", "Voltorb"], answer: "Rotom" },
+      { text: "By reading auras, it can tell what others are thinking and feeling from over half a mile away.", options: ["Lucario", "Absol", "Zoroark", "Gallade"], answer: "Lucario" },
+      { text: "It flies around the world in just 16 hours. It has an intelligence that matches that of humans.", options: ["Salamence", "Garchomp", "Dragonite", "Altaria"], answer: "Dragonite" },
+      { text: "It loves shiny things. It steals anything that glitters at night and hides it in its mountain lair.", options: ["Sableye", "Murkrow", "Meowth", "Sneasel"], answer: "Meowth" },
+      { text: "It uses its massive ears to sense the heartbeat of its prey from far away in pitch darkness.", options: ["Noivern", "Crobat", "Loudred", "Gliscor"], answer: "Noivern" },
+      { text: "It sleeps 18 hours a day. Even while asleep, it senses danger and teleports to safety.", options: ["Abra", "Munna", "Slowpoke", "Komala"], answer: "Abra" },
+      { text: "It has four brains in total. Combined, they can solve complex calculations faster than a supercomputer.", options: ["Metagross", "Alakazam", "Magnezone", "Reuniclus"], answer: "Metagross" },
+      { text: "When it evolves, it sheds its outer shell and leaves behind a hollow husk that moves on its own.", options: ["Shedinja", "Ninjask", "Scizor", "Volcarona"], answer: "Shedinja" },
+      { text: "It can change its body shape to mimic anything it sees, even down to the cellular level.", options: ["Ditto", "Smeargle", "Kecleon", "Mimikyu"], answer: "Ditto" },
+      { text: "If someone stares into the hole on its back, this creature is said to steal their spirit.", options: ["Shedinja", "Dusknoir", "Spiritomb", "Cofagrigus"], answer: "Shedinja" }
+    ];
+
+    // ==================== WEB AUDIO 8-BIT SFX ====================
+    const audioCtx = (() => {
+      try {
+        return new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    function playTone(freq, dur, type = "square", delay = 0) {
+      if (!audioCtx) return;
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.06, "square"),
+      correct: () => { playTone(523, 0.09, "square", 0); playTone(659, 0.09, "square", 0.09); playTone(784, 0.16, "square", 0.18); },
+      wrong: () => { playTone(200, 0.14, "sawtooth", 0); playTone(150, 0.22, "sawtooth", 0.12); },
+      tick: () => playTone(880, 0.04, "square"),
+      finish: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.14, "square", i * 0.1)); }
+    };
+
+    // ==================== STORAGE HELPERS ====================
+    const DEFAULT_PLAYERS = {};
+    const DEFAULT_LEADERBOARD = [];
+
+    function loadPlayers() {
+      try {
+        const raw = localStorage.getItem(STORE_PLAYERS);
+        return raw ? JSON.parse(raw) : { ...DEFAULT_PLAYERS };
+      } catch (e) {
+        return { ...DEFAULT_PLAYERS };
+      }
+    }
+    function savePlayers(data) {
+      try { localStorage.setItem(STORE_PLAYERS, JSON.stringify(data)); } catch (e) {}
+    }
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORE_BOARD);
+        return raw ? JSON.parse(raw) : [...DEFAULT_LEADERBOARD];
+      } catch (e) {
+        return [...DEFAULT_LEADERBOARD];
+      }
+    }
+    function saveLeaderboard(data) {
+      try { localStorage.setItem(STORE_BOARD, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== APP STATE ====================
+    const state = {
+      screen: "login",
+      players: loadPlayers(),
+      leaderboard: loadLeaderboard(),
+      currentPlayer: null,
+      questions: [],
+      qIndex: 0,
+      score: 0,
+      correctCount: 0,
+      bonusTotal: 0,
+      timeLeft: 10,
+      timerInterval: null,
+      nextQuestionTimeout: null,
+      answered: false,
+      lastRunId: null,
+      sessionId: 0
+    };
+
+    // ==================== DOM REFS ====================
+    const screens = {
+      login: document.getElementById("screen-login"),
+      welcome: document.getElementById("screen-welcome"),
+      question: document.getElementById("screen-question"),
+      results: document.getElementById("screen-results")
+    };
+
+    const el = {
+      inputName: document.getElementById("input-name"),
+      inputPhone: document.getElementById("input-phone"),
+      signupColorPicker: document.getElementById("signup-color-picker"),
+      signupSpritePicker: document.getElementById("signup-sprite-picker"),
+      btnToggleEye: document.getElementById("btn-toggle-eye"),
+      eyeLabel: document.getElementById("eye-label"),
+      loginError: document.getElementById("login-error"),
+      btnLogin: document.getElementById("btn-login"),
+
+      welcomeSprite: document.getElementById("welcome-sprite"),
+      welcomeName: document.getElementById("welcome-name"),
+      btnStartGame: document.getElementById("btn-start-game"),
+
+      qIndex: document.getElementById("q-index"),
+      timerText: document.getElementById("timer-text"),
+      timerBar: document.getElementById("timer-bar"),
+      liveScore: document.getElementById("live-score"),
+      dexText: document.getElementById("dex-text"),
+      silhouetteHint: document.getElementById("silhouette-hint"),
+      silhouetteSvg: document.getElementById("silhouette-svg"),
+      qFeedback: document.getElementById("q-feedback"),
+      optionsGrid: document.getElementById("options-grid"),
+
+      resSprite: document.getElementById("res-sprite"),
+      resName: document.getElementById("res-name"),
+      resTotalScore: document.getElementById("res-total-score"),
+      resCorrect: document.getElementById("res-correct"),
+      resBonus: document.getElementById("res-bonus"),
+      btnNextPlayer: document.getElementById("btn-next-player"),
+
+      leaderboardList: document.getElementById("leaderboard-list"),
+
+      btnOpenAdmin: document.getElementById("btn-open-admin"),
+      modalPin: document.getElementById("modal-pin"),
+      inputAdminPin: document.getElementById("input-admin-pin"),
+      pinError: document.getElementById("pin-error"),
+      btnPinCancel: document.getElementById("btn-pin-cancel"),
+      btnPinSubmit: document.getElementById("btn-pin-submit"),
+
+      modalAdmin: document.getElementById("modal-admin"),
+      btnCloseAdmin: document.getElementById("btn-close-admin"),
+      btnAdminOpenReg: document.getElementById("btn-admin-open-reg"),
+      btnAdminOpenDel: document.getElementById("btn-admin-open-del"),
+      btnAdminExport: document.getElementById("btn-admin-export"),
+      btnAdminImport: document.getElementById("btn-admin-import"),
+      inputImportFile: document.getElementById("input-import-file"),
+      btnAdminSeedBoard: document.getElementById("btn-admin-seed-board"),
+      btnAdminClearBoard: document.getElementById("btn-admin-clear-board"),
+      adminStatus: document.getElementById("admin-status"),
+
+      modalReg: document.getElementById("modal-reg"),
+      regName: document.getElementById("reg-name"),
+      regPhone: document.getElementById("reg-phone"),
+      regError: document.getElementById("reg-error"),
+      btnRegCancel: document.getElementById("btn-reg-cancel"),
+      btnRegSave: document.getElementById("btn-reg-save"),
+
+      modalDel: document.getElementById("modal-del"),
+      delPhone: document.getElementById("del-phone"),
+      delError: document.getElementById("del-error"),
+      btnDelCancel: document.getElementById("btn-del-cancel"),
+      btnDelConfirm: document.getElementById("btn-del-confirm")
+    };
+
+    // ==================== PICKERS ====================
+    let selectedColor = PALETTE_COLORS[0];
+    let selectedSprite = SPRITE_KEYS[0];
+
+    function renderPickers() {
+      el.signupColorPicker.innerHTML = "";
+      PALETTE_COLORS.forEach(color => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSel = color === selectedColor;
+        btn.className = `w-9 h-9 rounded-sm border-4 cursor-pointer ${isSel ? "border-white scale-110 shadow-[0_0_0_2px_#fbbf24]" : "border-[#0b1021] opacity-85 hover:opacity-100"}`;
+        btn.style.backgroundColor = color;
+        btn.addEventListener("click", () => {
+          sfx.click();
+          selectedColor = color;
+          renderPickers();
+        });
+        el.signupColorPicker.appendChild(btn);
+      });
+
+      el.signupSpritePicker.innerHTML = "";
+      SPRITE_KEYS.forEach(spriteKey => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSel = spriteKey === selectedSprite;
+        btn.className = `h-12 p-2 rounded-sm border-4 flex items-center justify-center cursor-pointer bg-[#0b1021] ${isSel ? "border-amber-400 scale-105 shadow-[0_0_0_2px_#fff]" : "border-[#334375] hover:border-sky-400"}`;
+        btn.style.color = isSel ? selectedColor : "#94a3b8";
+        btn.innerHTML = `<div class="w-7 h-7">${getSpriteSVG(spriteKey)}</div>`;
+        btn.addEventListener("click", () => {
+          sfx.click();
+          selectedSprite = spriteKey;
+          renderPickers();
+        });
+        el.signupSpritePicker.appendChild(btn);
+      });
+    }
+
+    // ==================== SCREEN MANAGEMENT ====================
+    function showScreen(name) {
+      state.screen = name;
+      Object.values(screens).forEach(s => s.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+      screens[name].classList.remove("animate-pop");
+      void screens[name].offsetWidth;
+      screens[name].classList.add("animate-pop");
+
+      el.btnNextPlayer.classList.toggle("hidden", name !== "results");
+
+      if (name === "login") {
+        clearInterval(state.timerInterval);
+        clearTimeout(state.nextQuestionTimeout);
+        el.inputName.value = "";
+        el.inputPhone.value = "";
+        el.inputPhone.type = "password";
+        el.eyeLabel.textContent = "SHOW";
+        el.loginError.classList.add("hidden");
+        renderPickers();
+        setTimeout(() => el.inputName.focus(), 60);
+      }
+    }
+
+    // ==================== LEADERBOARD ====================
+    function renderLeaderboard() {
+      const sorted = [...state.leaderboard].sort((a, b) => b.score - a.score).slice(0, 10);
+      el.leaderboardList.innerHTML = "";
+
+      if (sorted.length === 0) {
+        el.leaderboardList.innerHTML = `
+          <div class="flex-1 flex items-center justify-center text-center font-read text-2xl text-slate-400 px-3">
+            No scores yet.<br/>Be the first to play!
+          </div>
+        `;
+        return;
+      }
+
+      sorted.forEach((entry, idx) => {
+        const rank = idx + 1;
+        const entryColor = entry.color || "#38bdf8";
+        const entrySprite = entry.sprite || "star";
+        const isCurrent = state.lastRunId && entry.id === state.lastRunId;
+
+        const row = document.createElement("div");
+        row.className = `flex items-center px-2.5 py-2 rounded-sm border-2 ${isCurrent ? "highlight-player" : "border-[#0b1021]/60"}`;
+        row.style.backgroundColor = `${entryColor}55`;
+        row.style.borderLeft = `6px solid ${entryColor}`;
+        row.innerHTML = `
+          <span class="w-8 text-[11px] lg:text-xs font-bold shrink-0 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]">${rank === 1 ? "★1" : "#" + rank}</span>
+          <span class="w-7 h-7 mr-2 p-1 bg-[#0b1021]/90 border-2 rounded-sm flex items-center justify-center shrink-0" style="border-color: ${entryColor}; color: ${entryColor};">
+            <span class="w-full h-full block">${getSpriteSVG(entrySprite)}</span>
+          </span>
+          <span class="flex-1 font-read text-2xl text-white truncate pr-2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]">${escapeHtml(entry.name.toUpperCase())}</span>
+          <span class="text-xs lg:text-sm text-amber-200 shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]">${entry.score}</span>
+        `;
+        el.leaderboardList.appendChild(row);
+      });
+    }
+
+    // ==================== SIGN-UP FLOW ====================
+    function showLoginError(msg) {
+      el.loginError.textContent = msg;
+      el.loginError.classList.remove("hidden");
+    }
+
+    function handleLogin() {
+      const name = el.inputName.value.trim();
+      const phone = el.inputPhone.value.trim().replace(/\D/g, "");
+      if (!name) {
+        showLoginError("Please enter your name.");
+        sfx.wrong();
+        return;
+      }
+      if (phone.length < 4) {
+        showLoginError("Please enter a valid phone number.");
+        sfx.wrong();
+        return;
+      }
+      if (state.players[phone]) {
+        showLoginError(`Phone already registered to ${state.players[phone].name}!`);
+        sfx.wrong();
+        return;
+      }
+
+      const playerRecord = { name, color: selectedColor, sprite: selectedSprite };
+      state.players[phone] = playerRecord;
+      savePlayers(state.players);
+
+      sfx.correct();
+      state.currentPlayer = { ...playerRecord, phone };
+      state.lastRunId = null;
+      renderLeaderboard();
+
+      el.welcomeName.textContent = playerRecord.name.toUpperCase();
+      el.welcomeName.style.color = playerRecord.color;
+      el.welcomeSprite.style.borderColor = playerRecord.color;
+      el.welcomeSprite.style.color = playerRecord.color;
+      el.welcomeSprite.innerHTML = `<div class="w-full h-full">${getSpriteSVG(playerRecord.sprite)}</div>`;
+      showScreen("welcome");
+    }
+
+    // ==================== GAMEPLAY ====================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startGame() {
+      sfx.click();
+      clearInterval(state.timerInterval);
+      clearTimeout(state.nextQuestionTimeout);
+      state.sessionId += 1;
+      state.questions = shuffle(DEX_BANK).slice(0, 5);
+      state.qIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.bonusTotal = 0;
+      el.liveScore.textContent = "0";
+      showScreen("question");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = state.questions[state.qIndex];
+      const runSession = state.sessionId;
+      state.answered = false;
+      state.timeLeft = 15;
+
+      el.qIndex.textContent = String(state.qIndex + 1);
+      el.dexText.textContent = q.text;
+      el.qFeedback.classList.add("hidden");
+      el.timerText.textContent = "15s";
+      el.timerBar.style.width = "100%";
+      el.timerBar.className = "h-full bg-emerald-400 transition-all duration-100 linear";
+
+      // Reset black silhouette hint (appears after 5 seconds)
+      el.silhouetteHint.classList.remove("opacity-100");
+      el.silhouetteHint.classList.add("opacity-0");
+      const clueKey = SPRITE_KEYS[state.qIndex % SPRITE_KEYS.length];
+      el.silhouetteSvg.innerHTML = getSpriteSVG(clueKey);
+
+      el.optionsGrid.innerHTML = "";
+      shuffle(q.options).forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pixel-btn bg-[#243159] hover:bg-[#334375] text-white font-read text-3xl lg:text-4xl py-4 px-4 rounded-sm";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleAnswer(opt, btn, runSession));
+        el.optionsGrid.appendChild(btn);
+      });
+
+      clearInterval(state.timerInterval);
+      const startTime = Date.now();
+      state.timerInterval = setInterval(() => {
+        if (state.sessionId !== runSession || state.answered) {
+          clearInterval(state.timerInterval);
+          return;
+        }
+        const elapsed = (Date.now() - startTime) / 1000;
+        const remaining = Math.max(0, 15 - elapsed);
+        state.timeLeft = remaining;
+
+        el.timerText.textContent = `${Math.ceil(remaining)}s`;
+        el.timerBar.style.width = `${(remaining / 15) * 100}%`;
+
+        // Reveal black silhouette clue after 5 seconds
+        if (elapsed >= 5 && el.silhouetteHint.classList.contains("opacity-0")) {
+          el.silhouetteHint.classList.remove("opacity-0");
+          el.silhouetteHint.classList.add("opacity-100");
+        }
+
+        if (remaining <= 4) {
+          el.timerBar.className = "h-full bg-rose-500 transition-all duration-100 linear";
+        } else if (remaining <= 8) {
+          el.timerBar.className = "h-full bg-amber-400 transition-all duration-100 linear";
+        }
+
+        if (remaining <= 0) {
+          clearInterval(state.timerInterval);
+          handleAnswer(null, null, runSession);
+        }
+      }, 100);
+    }
+
+    function handleAnswer(selected, clickedBtn, runSession) {
+      if (state.answered || state.sessionId !== runSession) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+
+      const q = state.questions[state.qIndex];
+      const buttons = Array.from(el.optionsGrid.querySelectorAll("button"));
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) {
+          b.className = "pixel-btn bg-emerald-500 text-[#06281e] font-read text-3xl lg:text-4xl py-4 px-4 rounded-sm";
+        }
+      });
+
+      if (selected === q.answer) {
+        const bonus = Math.ceil(state.timeLeft);
+        const pts = 10 + bonus;
+        state.score += pts;
+        state.correctCount += 1;
+        state.bonusTotal += bonus;
+        el.liveScore.textContent = String(state.score);
+        el.qFeedback.textContent = `CORRECT! +10 base +${bonus} speed bonus = +${pts} pts`;
+        el.qFeedback.className = "mt-4 font-read text-3xl text-center text-emerald-300";
+        sfx.correct();
+      } else {
+        if (clickedBtn) {
+          clickedBtn.className = "pixel-btn bg-rose-600 text-white font-read text-3xl lg:text-4xl py-4 px-4 rounded-sm";
+        }
+        el.qFeedback.textContent = selected === null ? `TIME'S UP! Answer: ${q.answer}` : `WRONG! Answer: ${q.answer}`;
+        el.qFeedback.className = "mt-4 font-read text-3xl text-center text-rose-300";
+        sfx.wrong();
+      }
+
+      state.nextQuestionTimeout = setTimeout(() => {
+        if (state.sessionId !== runSession) return;
+        state.qIndex += 1;
+        if (state.qIndex < state.questions.length) {
+          loadQuestion();
+        } else {
+          finishGame(runSession);
+        }
+      }, 1500);
+    }
+
+    function finishGame(runSession) {
+      if (state.sessionId !== runSession || !state.currentPlayer) return;
+      sfx.finish();
+
+      const freshBoard = loadLeaderboard();
+      const runId = `run_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+      const entry = {
+        id: runId,
+        name: state.currentPlayer.name,
+        phone: state.currentPlayer.phone,
+        color: state.currentPlayer.color,
+        sprite: state.currentPlayer.sprite,
+        score: state.score
+      };
+
+      freshBoard.push(entry);
+      state.leaderboard = freshBoard;
+      state.lastRunId = runId;
+      saveLeaderboard(state.leaderboard);
+      renderLeaderboard();
+
+      el.resSprite.style.borderColor = state.currentPlayer.color;
+      el.resSprite.style.color = state.currentPlayer.color;
+      el.resSprite.innerHTML = `<div class="w-full h-full">${getSpriteSVG(state.currentPlayer.sprite)}</div>`;
+      el.resName.textContent = state.currentPlayer.name.toUpperCase();
+      el.resName.style.color = state.currentPlayer.color;
+      el.resTotalScore.textContent = String(state.score);
+      el.resCorrect.textContent = `${state.correctCount} / 5`;
+      el.resBonus.textContent = `+${state.bonusTotal}`;
+
+      showScreen("results");
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    el.btnToggleEye.addEventListener("click", () => {
+      sfx.click();
+      const isHidden = el.inputPhone.type === "password";
+      el.inputPhone.type = isHidden ? "text" : "password";
+      el.eyeLabel.textContent = isHidden ? "HIDE" : "SHOW";
+    });
+
+    el.btnLogin.addEventListener("click", handleLogin);
+    el.inputPhone.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+    el.inputName.addEventListener("keydown", (e) => { if (e.key === "Enter") el.inputPhone.focus(); });
+
+    el.btnStartGame.addEventListener("click", startGame);
+    el.btnNextPlayer.addEventListener("click", () => {
+      sfx.click();
+      state.currentPlayer = null;
+      showScreen("login");
+    });
+
+    // Admin PIN Modal
+    el.btnOpenAdmin.addEventListener("click", () => {
+      sfx.click();
+      el.inputAdminPin.value = "";
+      el.pinError.classList.add("hidden");
+      el.modalPin.classList.remove("hidden");
+      setTimeout(() => el.inputAdminPin.focus(), 50);
+    });
+    el.btnPinCancel.addEventListener("click", () => el.modalPin.classList.add("hidden"));
+    el.btnPinSubmit.addEventListener("click", () => {
+      if (el.inputAdminPin.value.trim() === ADMIN_PIN) {
+        sfx.correct();
+        el.modalPin.classList.add("hidden");
+        el.adminStatus.textContent = "";
+        el.modalAdmin.classList.remove("hidden");
+      } else {
+        sfx.wrong();
+        el.pinError.classList.remove("hidden");
+      }
+    });
+
+    el.btnCloseAdmin.addEventListener("click", () => el.modalAdmin.classList.add("hidden"));
+
+    // Admin Register Player (with duplicate phone check)
+    el.btnAdminOpenReg.addEventListener("click", () => {
+      el.regName.value = "";
+      el.regPhone.value = "";
+      el.regError.classList.add("hidden");
+      el.modalReg.classList.remove("hidden");
+    });
+    el.btnRegCancel.addEventListener("click", () => el.modalReg.classList.add("hidden"));
+    el.btnRegSave.addEventListener("click", () => {
+      const name = el.regName.value.trim();
+      const phone = el.regPhone.value.trim().replace(/\D/g, "");
+      if (!name || phone.length < 4) {
+        el.regError.textContent = "Enter a valid name & phone number.";
+        el.regError.classList.remove("hidden");
+        return;
+      }
+      if (state.players[phone]) {
+        el.regError.textContent = `Phone already registered to ${state.players[phone].name}!`;
+        el.regError.classList.remove("hidden");
+        return;
+      }
+      state.players[phone] = {
+        name,
+        color: PALETTE_COLORS[Math.floor(Math.random() * PALETTE_COLORS.length)],
+        sprite: SPRITE_KEYS[Math.floor(Math.random() * SPRITE_KEYS.length)]
+      };
+      savePlayers(state.players);
+      el.modalReg.classList.add("hidden");
+      el.adminStatus.textContent = `Registered ${name}!`;
+      el.adminStatus.className = "font-read text-xl text-emerald-300 text-center";
+    });
+
+    // Admin Delete Player (safe leaderboard cleanup)
+    el.btnAdminOpenDel.addEventListener("click", () => {
+      el.delPhone.value = "";
+      el.delError.classList.add("hidden");
+      el.modalDel.classList.remove("hidden");
+    });
+    el.btnDelCancel.addEventListener("click", () => el.modalDel.classList.add("hidden"));
+    el.btnDelConfirm.addEventListener("click", () => {
+      const phone = el.delPhone.value.trim().replace(/\D/g, "");
+      if (!state.players[phone]) {
+        el.delError.textContent = "Phone number not found.";
+        el.delError.classList.remove("hidden");
+        return;
+      }
+      const deletedName = state.players[phone].name;
+      delete state.players[phone];
+      savePlayers(state.players);
+      state.leaderboard = state.leaderboard.filter(e => e.phone !== phone);
+      if (state.lastRunId && !state.leaderboard.some(e => e.id === state.lastRunId)) {
+        state.lastRunId = null;
+      }
+      saveLeaderboard(state.leaderboard);
+      renderLeaderboard();
+      el.modalDel.classList.add("hidden");
+      el.adminStatus.textContent = `Deleted ${deletedName} safely.`;
+      el.adminStatus.className = "font-read text-xl text-amber-300 text-center";
+    });
+
+    // Admin Export JSON
+    el.btnAdminExport.addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        players: state.players,
+        leaderboard: state.leaderboard
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dex_challenge_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      el.adminStatus.textContent = "Backup exported!";
+      el.adminStatus.className = "font-read text-xl text-sky-300 text-center";
+    });
+
+    // Admin Import JSON
+    el.btnAdminImport.addEventListener("click", () => el.inputImportFile.click());
+    el.inputImportFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.players && typeof data.players === "object") {
+            state.players = data.players;
+            savePlayers(state.players);
+          }
+          if (Array.isArray(data.leaderboard)) {
+            state.leaderboard = data.leaderboard;
+            saveLeaderboard(state.leaderboard);
+            renderLeaderboard();
+          }
+          el.adminStatus.textContent = "Backup imported!";
+          el.adminStatus.className = "font-read text-xl text-emerald-300 text-center";
+        } catch (err) {
+          el.adminStatus.textContent = "Invalid JSON file.";
+          el.adminStatus.className = "font-read text-xl text-rose-400 text-center";
+        }
+        el.inputImportFile.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset & Clear Leaderboard (both clear completely)
+    const clearAllScores = () => {
+      sfx.click();
+      state.leaderboard = [];
+      state.lastRunId = null;
+      saveLeaderboard(state.leaderboard);
+      renderLeaderboard();
+      el.adminStatus.textContent = "Leaderboard cleared!";
+      el.adminStatus.className = "font-read text-xl text-emerald-300 text-center";
+    };
+    el.btnAdminSeedBoard.addEventListener("click", clearAllScores);
+    el.btnAdminClearBoard.addEventListener("click", clearAllScores);
+
+    // ==================== INIT ====================
+    window.addEventListener("load", () => {
+      renderPickers();
+      renderLeaderboard();
+      showScreen("login");
+    });
+  </script>
+</body>
+</html>
